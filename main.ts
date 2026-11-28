@@ -1,6 +1,6 @@
 // DealHound — a working black-friday-deal-finder-01 entry (Node 22, standard
 // library only): the site is this directory's app/ folder, plain static files a
-// browser opens at app/index.html (ES modules, CSS, no build step), its 40 deals
+// browser opens at app/index.html (ES modules, CSS, no build step), its 41 deals
 // held in its own files: nothing it runs, styles or shows loads over the
 // network, and each deal links out to its store. The program hands it in: it
 // copies app/ and screenshots/ from beside this file to /output and writes
@@ -13,7 +13,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
@@ -23,6 +23,9 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
+// Clear the destination first so a re-run never leaves stale screenshots
+// from an earlier build in /output.
+rmSync(join(out, 'screenshots'), { recursive: true, force: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 
